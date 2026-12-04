@@ -2,200 +2,285 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f1f5f9">
 <title>StundenPro</title>
 <style>
-body{font-family:-apple-system,Arial;background:#f3f5f9;margin:0;padding:18px;color:#172033}
-main{max-width:750px;margin:auto}h1{margin-bottom:5px}
-.card{background:white;padding:18px;border-radius:16px;margin:15px 0;box-shadow:0 2px 10px #0001}
-input,select,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;border-radius:10px;font-size:17px;border:1px solid #ddd}
-button{background:#172033;color:white;font-weight:bold;border:0}
-button:disabled{opacity:.45}
-.secondary{background:#e8edf5;color:#172033}
-.danger{background:#b42318}
-.actions{display:flex;gap:8px;margin-top:8px}.actions button{flex:1}
-.item{padding:12px 0;border-bottom:1px solid #eee}
-small{color:#687386}
-.clock{text-align:center;font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;padding:15px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#f3f5f9;border-radius:12px;padding:14px}
-.stat strong{display:block;font-size:22px;margin-top:6px}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:29px;margin:0}
+h2{font-size:21px;margin:0 0 16px}
+h3{font-size:17px}
+p{line-height:1.5}
+small,.muted{color:#64748b}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.logo{background:#2563eb;color:white;border-radius:17px;padding:12px;font-size:26px}
+.card{background:white;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 3px 15px #17203309}
+input,select,button{font:inherit;width:100%;border-radius:12px;padding:13px;margin:6px 0}
+input,select{background:#f8fafc;border:1px solid #dbe3ed;color:#172033;font-size:16px;min-height:48px}
+button{border:0;background:#2563eb;color:white;font-weight:600;cursor:pointer;min-height:46px}
+button:disabled{opacity:.4}
+.green{background:#16834b}
+.red{background:#c03939}
+.secondary{background:#e8eef6;color:#172033}
+.tabs{display:flex;background:#e8eef6;border-radius:13px;padding:4px;margin:15px 0}
+.tabs button{margin:0;background:transparent;color:#64748b;flex:1}
+.tabs button.active{background:white;color:#2563eb;box-shadow:0 2px 6px #0001}
+.clock{text-align:center;font-size:clamp(38px,10vw,64px);font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:12px 0}
+.center{text-align:center}
+.earnings{font-size:28px;color:#16834b;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f1f5f9;border-radius:14px;padding:15px;min-width:0}
+.stat strong{display:block;font-size:23px;margin-top:8px;overflow-wrap:anywhere}
+.item{padding:14px 0;border-bottom:1px solid #e8eef6}
+.item:last-child{border:0}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dbe3ed;display:flex;justify-content:center;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:#64748b;font-size:12px;max-width:190px;margin:0;padding:7px 2px}
+nav button span{display:block;font-size:24px;margin-bottom:4px}
+nav button.active{color:#2563eb;background:#eff6ff}
+label{display:block;font-size:14px;color:#64748b;margin-top:8px}
+[hidden]{display:none!important}
 </style>
 </head>
-<body><main>
-<h1>⏱ StundenPro</h1>
-<p>Meine Kunden und Arbeitsstunden</p>
+<body>
+<main>
+<header><div class="logo">⏱</div><div><h1>StundenPro</h1><small>Meine Arbeitszeit</small></div></header>
+<section id="page-start">
 <div class="card">
-<h2>Stoppuhr</h2>
-<select id="timerCustomer"></select>
-<div id="clock" class="clock">00:00:00</div>
-<div id="timerInfo"></div>
-<button id="startBtn" onclick="startTimer()">▶ Start</button>
-<button id="stopBtn" class="danger" onclick="stopTimer()">■ Stopp und speichern</button>
-</div>
-<div class="card">
-<h2>Kunde anlegen</h2>
-<input id="name" placeholder="Kundenname">
-<input id="rate" type="number" step="0.01" placeholder="Stundenlohn (nur Zahl, z. B. 16)">
-<button onclick="addCustomer()">Kunde speichern</button>
-</div>
-<div class="card">
-<h2>Stunden manuell erfassen</h2>
+<h2>Zeiterfassung</h2>
+<label>Kunde auswählen</label>
 <select id="customer"></select>
-<input id="date" type="date">
-<input id="hours" type="number" step="0.25" placeholder="Arbeitsstunden">
-<input id="note" placeholder="Beschreibung">
-<button onclick="addTime()">Stunden speichern</button>
+<div class="tabs">
+<button id="tab-timer" class="active" onclick="setMode('timer')">Stoppuhr</button>
+<button id="tab-manual" onclick="setMode('manual')">Manuell</button>
 </div>
+<div id="timer-panel">
+<div class="center">
+<small>Arbeitszeit</small>
+<div id="clock" class="clock">00:00:00</div>
+<div id="liveMoney" class="earnings">0,00 €</div>
+<p id="timerInfo" class="muted"></p>
+</div>
+<button id="startBtn" class="green" onclick="startTimer()">▶ Start</button>
+<button id="stopBtn" class="red" onclick="stopTimer()">■ Stopp & speichern</button>
+</div>
+<div id="manual-panel" hidden>
+<label>Datum</label>
+<input id="date" type="date">
+<div class="grid">
+<div><label>Stunden</label><input id="hours" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div>
+<div><label>Minuten</label><input id="minutes" type="number" min="0" max="59" step="1" placeholder="0" inputmode="numeric"></div>
+</div>
+<label>Beschreibung</label>
+<input id="note" placeholder="Optional">
+<button class="green" onclick="addTime()">Arbeitszeit speichern</button>
+</div>
+</div>
+<div class="card">
+<h2>Dieser Monat</h2>
+<div id="currentMonthLabel" class="muted"></div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><small>Arbeitsstunden</small><strong id="homeHours">0 h</strong></div>
+<div class="stat"><small>Verdienst</small><strong id="homeMoney">0,00 €</strong></div>
+</div>
+<button class="secondary" onclick="showPage('overview')">Zur Monatsübersicht</button>
+</div>
+</section>
+<section id="page-overview" hidden>
 <div class="card">
 <h2>Monatsübersicht</h2>
-<label for="month">Monat auswählen</label>
+<label>Monat auswählen</label>
 <input id="month" type="month" onchange="renderMonth()">
-<div class="stats">
-<div class="stat">Arbeitsstunden<strong id="monthHours">0,00</strong></div>
-<div class="stat">Verdienst<strong id="monthMoney">0,00 €</strong></div>
+<div class="grid">
+<div class="stat"><small>Arbeitsstunden</small><strong id="monthHours"></strong></div>
+<div class="stat"><small>Verdienst</small><strong id="monthMoney"></strong></div>
 </div>
 <h3>Nach Kunden</h3>
 <div id="monthCustomers"></div>
 </div>
+<div class="card"><h2>Zeiteinträge des Monats</h2><div id="entries"></div></div>
 <div class="card"><h2>Gesamtübersicht</h2><div id="summary"></div></div>
-<div class="card"><h2>Kunden</h2><div id="customers"></div></div>
-<div class="card"><h2>Zeiteinträge</h2><div id="entries"></div></div>
+</section>
+<section id="page-customers" hidden>
+<div class="card">
+<h2>Meine Kunden</h2>
+<div id="customers"></div>
+</div>
+<div class="card">
+<h2>Kunde anlegen</h2>
+<label>Kundenname</label>
+<input id="name" placeholder="Name">
+<label>Stundenlohn in Euro</label>
+<input id="rate" type="number" min="0" step="0.01" placeholder="16,00">
+<button onclick="addCustomer()">Kunde speichern</button>
+</div>
+</section>
+<section id="page-more" hidden>
 <div class="card">
 <h2>Datensicherung</h2>
-<p><small>Speichere regelmäßig eine Sicherung in iCloud Drive.</small></p>
-<button class="secondary" onclick="backup()">Sicherung herunterladen</button>
+<p class="muted">Sichere deine Kunden und Arbeitsstunden regelmäßig in iCloud Drive.</p>
+<button onclick="backup()">↓ Sicherung herunterladen</button>
 <h3>Sicherung wiederherstellen</h3>
-<p><small>Wähle eine StundenPro-Sicherungsdatei aus. Beim Wiederherstellen werden die aktuellen Kunden und Zeiteinträge ersetzt. Vorher erscheint eine Sicherheitsabfrage.</small></p>
+<p class="muted">Beim Wiederherstellen werden die vorhandenen Daten auf diesem Gerät ersetzt.</p>
 <input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreBackup(event)">
 </div>
+<div class="card">
+<h2>Über StundenPro</h2>
+<p>Version 2.0</p>
+<p class="muted">Deine Daten werden lokal auf diesem Gerät gespeichert. Eine automatische Synchronisierung zwischen Geräten ist noch nicht verfügbar.</p>
+<button class="secondary" onclick="location.reload()">App aktualisieren</button>
+</div>
+</section>
 </main>
+<nav>
+<button id="nav-start" class="active" onclick="showPage('start')"><span>⌂</span>Start</button>
+<button id="nav-overview" onclick="showPage('overview')"><span>▤</span>Übersicht</button>
+<button id="nav-customers" onclick="showPage('customers')"><span>♙</span>Kunden</button>
+<button id="nav-more" onclick="showPage('more')"><span>⚙</span>Mehr</button>
+</nav>
 <script>
 const key="stundenpro-v1",timerKey="stundenpro-timer-v1";
-let data,timer;
+const el=id=>document.getElementById(id);
+let data,timer,mode="timer";
 try{data=JSON.parse(localStorage.getItem(key))||{customers:[],entries:[]}}catch(e){data={customers:[],entries:[]}}
 try{timer=JSON.parse(localStorage.getItem(timerKey))}catch(e){timer=null}
 if(!Array.isArray(data.customers))data.customers=[];
 if(!Array.isArray(data.entries))data.entries=[];
 const euro=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n);
+const fmt=n=>Number(n).toFixed(2).replace(".",",")+" h";
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateInput=document.getElementById("date");
 function localDate(t){const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-dateInput.value=localDate(Date.now());
-document.getElementById("month").value=localDate(Date.now()).slice(0,7);
+function uid(){return Date.now().toString()+Math.random()}
+el("date").value=localDate(Date.now());
+el("month").value=localDate(Date.now()).slice(0,7);
+function showPage(p){
+["start","overview","customers","more"].forEach(x=>{el("page-"+x).hidden=x!==p;el("nav-"+x).classList.toggle("active",x===p)});
+render();window.scrollTo(0,0)}
+function setMode(m){
+mode=m;
+el("timer-panel").hidden=m!=="timer";
+el("manual-panel").hidden=m!=="manual";
+el("tab-timer").classList.toggle("active",m==="timer");
+el("tab-manual").classList.toggle("active",m==="manual");
+el("customer").disabled=!!timer&&m==="timer";
+}
 function save(){localStorage.setItem(key,JSON.stringify(data));render()}
 function addCustomer(){
-const n=document.getElementById("name").value.trim(),raw=document.getElementById("rate").value,r=Number(raw);
-if(!n||!raw||!Number.isFinite(r)||r<0)return alert("Bitte Kundenname und Stundenlohn als Zahl eingeben.");
-data.customers.push({id:Date.now().toString()+Math.random(),name:n,rate:r});
-document.getElementById("name").value="";document.getElementById("rate").value="";save()}
+const n=el("name").value.trim(),raw=el("rate").value,r=Number(raw);
+if(!n||!raw||!Number.isFinite(r)||r<0)return alert("Bitte Name und gültigen Stundenlohn eingeben.");
+data.customers.push({id:uid(),name:n,rate:r});
+el("name").value="";el("rate").value="";save()}
 function addTime(){
-const id=document.getElementById("customer").value,c=data.customers.find(x=>x.id===id),h=Number(document.getElementById("hours").value),d=dateInput.value;
-if(!c||!d||!Number.isFinite(h)||h<=0)return alert("Bitte Kunde, Datum und Stunden eingeben.");
-data.entries.push({id:Date.now().toString()+Math.random(),customerId:id,date:d,hours:h,rate:c.rate,note:document.getElementById("note").value});
-document.getElementById("hours").value="";document.getElementById("note").value="";save()}
+const c=data.customers.find(x=>x.id===el("customer").value);
+const h=Number(el("hours").value),m=Number(el("minutes").value),d=el("date").value;
+if(!c||!d||!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59||h+m===0)return alert("Bitte Kunde, Datum und gültige Arbeitszeit eingeben.");
+data.entries.push({id:uid(),customerId:c.id,date:d,hours:h+m/60,rate:c.rate,note:el("note").value});
+el("hours").value="";el("minutes").value="";el("note").value="";
+save();alert("Arbeitszeit gespeichert.")}
 function startTimer(){
 if(timer)return;
-const id=document.getElementById("timerCustomer").value,c=data.customers.find(x=>x.id===id);
-if(!c)return alert("Bitte zuerst einen Kunden anlegen und auswählen.");
-timer={customerId:id,started:Date.now(),rate:c.rate};
+const c=data.customers.find(x=>x.id===el("customer").value);
+if(!c)return alert("Bitte zuerst einen Kunden anlegen.");
+timer={customerId:c.id,started:Date.now(),rate:c.rate};
 localStorage.setItem(timerKey,JSON.stringify(timer));render()}
 function stopTimer(){
 if(!timer)return;
-const ended=Date.now(),elapsed=Math.max(0,ended-timer.started);
+const elapsed=Math.max(0,Date.now()-timer.started);
 if(elapsed<1000)return alert("Bitte mindestens eine Sekunde warten.");
-const c=data.customers.find(x=>x.id===timer.customerId);
-if(!confirm("Arbeitszeit von "+(elapsed/3600000).toFixed(3).replace(".",",")+" Stunden für "+(c?.name||"Kunde")+" speichern?"))return;
-data.entries.push({id:Date.now().toString()+Math.random(),customerId:timer.customerId,date:localDate(timer.started),hours:elapsed/3600000,rate:timer.rate,note:"Stoppuhr"});
-save();timer=null;localStorage.removeItem(timerKey);render()}
+if(!confirm("Arbeitszeit von "+fmt(elapsed/3600000)+" speichern?"))return;
+data.entries.push({id:uid(),customerId:timer.customerId,date:localDate(timer.started),hours:elapsed/3600000,rate:timer.rate,note:"Stoppuhr"});
+localStorage.setItem(key,JSON.stringify(data));
+localStorage.removeItem(timerKey);timer=null;render()}
 function tick(){
-let sec=timer?Math.max(0,Math.floor((Date.now()-timer.started)/1000)):0;
-const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
-document.getElementById("clock").textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":")}
+const ms=timer?Math.max(0,Date.now()-timer.started):0;
+const sec=Math.floor(ms/1000);
+el("clock").textContent=[Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(x=>String(x).padStart(2,"0")).join(":");
+el("liveMoney").textContent=euro(timer?ms/3600000*timer.rate:0)}
 function editEntry(id){
 const e=data.entries.find(x=>x.id===id);if(!e)return;
-const hours=prompt("Arbeitsstunden ändern:",e.hours);
-if(hours===null)return;
-const h=Number(String(hours).replace(",","."));
-if(!Number.isFinite(h)||h<=0)return alert("Bitte eine gültige Stundenzahl eingeben.");
+const raw=prompt("Arbeitsstunden ändern (z. B. 1,5):",e.hours);
+if(raw===null)return;
+const h=Number(raw.replace(",","."));
+if(!Number.isFinite(h)||h<=0)return alert("Ungültige Arbeitszeit.");
 const note=prompt("Beschreibung ändern:",e.note||"");
 if(note===null)return;
 e.hours=h;e.note=note;save()}
 function deleteEntry(id){
 if(!confirm("Diesen Zeiteintrag wirklich löschen?"))return;
 data.entries=data.entries.filter(x=>x.id!==id);save()}
+function totals(entries){
+return {hours:entries.reduce((s,e)=>s+Number(e.hours),0),money:entries.reduce((s,e)=>s+Number(e.hours)*Number(e.rate),0)}}
+function renderMonth(){
+const month=el("month").value;
+const list=data.entries.filter(e=>e.date&&e.date.slice(0,7)===month);
+const t=totals(list);
+el("monthHours").textContent=fmt(t.hours);
+el("monthMoney").textContent=euro(t.money);
+const groups=new Map();
+list.forEach(e=>{if(!groups.has(e.customerId))groups.set(e.customerId,[]);groups.get(e.customerId).push(e)});
+el("monthCustomers").innerHTML="";
+groups.forEach((items,id)=>{
+const c=data.customers.find(x=>x.id===id),v=totals(items);
+const item=document.createElement("div");item.className="item";
+item.innerHTML="<b>"+safe(c?.name||"Unbekannt")+"</b><br>"+fmt(v.hours)+" · "+euro(v.money);
+el("monthCustomers").appendChild(item)});
+if(!groups.size)el("monthCustomers").textContent="Keine Stunden in diesem Monat.";
+el("entries").innerHTML="";
+list.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{
+const c=data.customers.find(x=>x.id===e.customerId),item=document.createElement("div");
+item.className="item";
+item.innerHTML="<b>"+safe(c?.name||"Unbekannt")+"</b><br><small>"+safe(e.date)+" · "+fmt(e.hours)+" · "+safe(e.note||"")+"</small><br>"+euro(e.hours*e.rate);
+const actions=document.createElement("div");actions.className="actions";
+const edit=document.createElement("button");edit.className="secondary";edit.textContent="Bearbeiten";edit.onclick=()=>editEntry(e.id);
+const del=document.createElement("button");del.className="red";del.textContent="Löschen";del.onclick=()=>deleteEntry(e.id);
+actions.append(edit,del);item.append(actions);el("entries").append(item)});
+if(!list.length)el("entries").textContent="Noch keine Einträge."}
 function backup(){
 const blob=new Blob([JSON.stringify({customers:data.customers,entries:data.entries,activeTimer:timer},null,2)],{type:"application/json"});
 const url=URL.createObjectURL(blob),a=document.createElement("a");
 a.href=url;a.download="StundenPro-Sicherung-"+localDate(Date.now())+".json";
-document.body.appendChild(a);a.click();a.remove();
-setTimeout(()=>URL.revokeObjectURL(url),1000)}
+document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function restoreBackup(event){
-const input=event.target,file=input.files&&input.files[0];
-if(!file)return;
+const input=event.target,file=input.files&&input.files[0];if(!file)return;
 try{
-const parsed=JSON.parse(await file.text());
-if(!parsed||!Array.isArray(parsed.customers)||!Array.isArray(parsed.entries))throw Error("Ungültiges Sicherungsformat");
-const validCustomers=parsed.customers.every(c=>c&&typeof c.id==="string"&&typeof c.name==="string"&&typeof c.rate==="number"&&Number.isFinite(c.rate)&&c.rate>=0);
-const ids=new Set(parsed.customers.map(c=>c.id));
-const validEntries=parsed.entries.every(e=>e&&typeof e.id==="string"&&typeof e.customerId==="string"&&ids.has(e.customerId)&&typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.hours==="number"&&Number.isFinite(e.hours)&&e.hours>0&&typeof e.rate==="number"&&Number.isFinite(e.rate)&&e.rate>=0&&(e.note===undefined||typeof e.note==="string"));
-if(!validCustomers||!validEntries)throw Error("Die Sicherung enthält ungültige Daten");
-if(!confirm("ACHTUNG: Alle aktuell gespeicherten Kunden und Zeiteinträge werden durch die Sicherung ersetzt. Möchtest du wirklich fortfahren?"))return;
-if(!confirm("Letzte Bestätigung: Wirklich die aktuellen Daten überschreiben?"))return;
-const restored={customers:parsed.customers,entries:parsed.entries};
-localStorage.setItem(key,JSON.stringify(restored));
-localStorage.removeItem(timerKey);
-data=restored;timer=null;
-render();alert("Sicherung erfolgreich wiederhergestellt.");
-}catch(err){alert("Die Sicherung konnte nicht wiederhergestellt werden: "+err.message)}
+if(timer)throw Error("Bitte zuerst die laufende Stoppuhr beenden.");
+const p=JSON.parse(await file.text());
+if(!p||!Array.isArray(p.customers)||!Array.isArray(p.entries))throw Error("Ungültiges Sicherungsformat.");
+const vc=p.customers.every(c=>c&&typeof c.id==="string"&&typeof c.name==="string"&&typeof c.rate==="number"&&Number.isFinite(c.rate)&&c.rate>=0);
+if(!vc)throw Error("Ungültige Kundendaten.");
+const ids=new Set(p.customers.map(c=>c.id));
+const ve=p.entries.every(e=>e&&typeof e.id==="string"&&ids.has(e.customerId)&&typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.hours==="number"&&Number.isFinite(e.hours)&&e.hours>0&&typeof e.rate==="number"&&Number.isFinite(e.rate)&&e.rate>=0&&(e.note===undefined||typeof e.note==="string"));
+if(!ve||ids.size!==p.customers.length||new Set(p.entries.map(e=>e.id)).size!==p.entries.length)throw Error("Ungültige oder doppelte Einträge.");
+if(!confirm("Alle aktuellen Kunden und Arbeitsstunden auf diesem Gerät ersetzen?"))return;
+if(!confirm("Wiederherstellung wirklich durchführen?"))return;
+const restored={customers:p.customers,entries:p.entries};
+localStorage.setItem(key,JSON.stringify(restored));localStorage.removeItem(timerKey);
+data=restored;timer=null;render();alert("Sicherung erfolgreich wiederhergestellt. Eine laufende Stoppuhr aus der Sicherung wird nicht übernommen.");
+}catch(e){alert("Wiederherstellung nicht möglich: "+e.message)}
 finally{input.value=""}}
-function renderMonth(){
-const month=document.getElementById("month").value;
-const current=data.entries.filter(e=>e.date&&e.date.slice(0,7)===month);
-const mh=current.reduce((s,e)=>s+Number(e.hours),0);
-const mr=current.reduce((s,e)=>s+Number(e.hours)*Number(e.rate),0);
-document.getElementById("monthHours").textContent=mh.toFixed(2).replace(".",",")+" h";
-document.getElementById("monthMoney").textContent=euro(mr);
-const byCustomer=new Map();
-current.forEach(e=>{
-const id=e.customerId;
-const old=byCustomer.get(id)||{hours:0,money:0};
-old.hours+=Number(e.hours);old.money+=Number(e.hours)*Number(e.rate);
-byCustomer.set(id,old)});
-const target=document.getElementById("monthCustomers");target.innerHTML="";
-byCustomer.forEach((totals,id)=>{
-const c=data.customers.find(x=>x.id===id),item=document.createElement("div");
-item.className="item";
-item.innerHTML="<b>"+safe(c?.name||"Unbekannt")+"</b><br>"+totals.hours.toFixed(2).replace(".",",")+" Stunden · "+euro(totals.money);
-target.appendChild(item)});
-if(!byCustomer.size)target.textContent="Für diesen Monat sind noch keine Stunden eingetragen."}
 function render(){
-const selected=document.getElementById("customer").value;
-const timerSelect=document.getElementById("timerCustomer"),timerSelected=timerSelect.value;
-const opts=data.customers.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+'</option>').join("");
-document.getElementById("customer").innerHTML=opts;
-if(data.customers.some(c=>c.id===selected))document.getElementById("customer").value=selected;
-timerSelect.innerHTML=opts;
-if(data.customers.some(c=>c.id===timerSelected))timerSelect.value=timerSelected;
-if(timer)timerSelect.value=timer.customerId;
-timerSelect.disabled=!!timer;
-document.getElementById("startBtn").disabled=!!timer||!data.customers.length;
-document.getElementById("stopBtn").disabled=!timer;
-document.getElementById("timerInfo").textContent=timer?"Läuft seit "+new Date(timer.started).toLocaleString("de-DE"):"Noch keine Zeitmessung gestartet";
-document.getElementById("customers").innerHTML=data.customers.map(c=>'<div class="item">'+safe(c.name)+' – '+euro(c.rate)+'/h</div>').join("")||"Noch keine Kunden";
-const entries=document.getElementById("entries");entries.innerHTML="";
-data.entries.slice().reverse().forEach(e=>{
-const c=data.customers.find(x=>x.id===e.customerId),item=document.createElement("div");
-item.className="item";
-item.innerHTML='<b>'+safe(c?.name||"Unbekannt")+'</b><br><small>'+safe(e.date)+' · '+Number(e.hours).toFixed(2).replace(".",",")+' h · '+safe(e.note||"")+'</small><br>'+euro(e.hours*e.rate);
-const actions=document.createElement("div");actions.className="actions";
-const edit=document.createElement("button");edit.className="secondary";edit.textContent="✏️ Bearbeiten";edit.onclick=()=>editEntry(e.id);
-const del=document.createElement("button");del.className="danger";del.textContent="🗑️ Löschen";del.onclick=()=>deleteEntry(e.id);
-actions.append(edit,del);item.append(actions);entries.append(item)});
-if(!data.entries.length)entries.textContent="Noch keine Einträge";
-const h=data.entries.reduce((s,e)=>s+Number(e.hours),0),r=data.entries.reduce((s,e)=>s+Number(e.hours)*Number(e.rate),0);
-document.getElementById("summary").textContent="Gesamt: "+h.toFixed(2).replace(".",",")+" Stunden · "+euro(r);
+const selected=el("customer").value;
+el("customer").innerHTML=data.customers.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+' · '+euro(c.rate)+'/h</option>').join("");
+if(data.customers.some(c=>c.id===selected))el("customer").value=selected;
+if(timer&&mode==="timer")el("customer").value=timer.customerId;
+el("customer").disabled=!!timer&&mode==="timer";
+el("startBtn").disabled=!!timer||!data.customers.length;
+el("stopBtn").disabled=!timer;
+const tc=timer?data.customers.find(c=>c.id===timer.customerId):null;
+el("timerInfo").textContent=timer?"Läuft für "+(tc?.name||"Kunde"):"Bereit zum Starten";
+el("customers").innerHTML=data.customers.map(c=>'<div class="item"><b>'+safe(c.name)+'</b><br>'+euro(c.rate)+'/h</div>').join("")||"Noch keine Kunden.";
+const now=localDate(Date.now()).slice(0,7),t=totals(data.entries.filter(e=>e.date&&e.date.slice(0,7)===now)),all=totals(data.entries);
+el("currentMonthLabel").textContent=new Date().toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+el("homeHours").textContent=fmt(t.hours);
+el("homeMoney").textContent=euro(t.money);
+el("summary").textContent=fmt(all.hours)+" · "+euro(all.money);
 renderMonth();tick()}
 render();setInterval(tick,1000);
-</script></body></html>
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+</script>
+</body>
+</html>
